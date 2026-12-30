@@ -73,9 +73,15 @@ const updateTotalUI = () => {
   if (totalRef) totalRef.textContent = `$${totals.total}`;
 };
 
-const handleQuantityChange = (productId, quantity = 1, override = false) => {
-  const result = updateItemQuantity(productId, quantity, override);
+const handleQuantityChange = async (
+  productId,
+  quantity = 1,
+  override = false,
+) => {
+  const result = await updateItemQuantity(productId, quantity, override);
   if (!result) return;
+
+  console.log(getCart());
 
   updateTotalUI();
   updateCartDOM(getCart());
@@ -87,8 +93,8 @@ const handleQuantityChange = (productId, quantity = 1, override = false) => {
   }
 };
 
-const handleRemoveItem = (productId) => {
-  const removedProduct = removeCartItem(productId);
+const handleRemoveItem = async (productId) => {
+  const removedProduct = await removeCartItem(productId);
 
   updateTotalUI();
   updateCartDOM(getCart());
@@ -108,8 +114,8 @@ const updateCartDOM = (products) => {
       const newCartProduct = `<li class="d-flex border-bottom pb-3 pt-3">
                   <div class="cart-image">
                     <img
-                      src=${product.image.src}
-                      alt=${product.image?.alt ?? product.title}
+                      src=${product.image}
+                      alt=${product.title}
                       class="img-fluid rounded-3"
                     />
                   </div>

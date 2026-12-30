@@ -1,6 +1,6 @@
 import { addToCart, getCartTotalCount, loadCart } from "./cart.js";
 
-const ProductTypes = ["keyboards", "keycaps", "switches"];
+const ProductTypes = ["keyboard", "keycaps", "switches"];
 const ProductSortOptions = [
   {
     value: "A-Z",
@@ -111,12 +111,13 @@ const buildPage = () => {
   loadInfoModal();
 };
 
-const loadData = async (category = "keyboards") => {
+const loadData = async (category = "keyboard") => {
+  console.log(category);
   if (!ProductTypes.includes(category)) return;
 
-  const xmlPath = `../xml/${category}.xml`;
+  const xmlUrl = `/api/xml/${encodeURIComponent(category)}`;
   $.ajax({
-    url: xmlPath,
+    url: xmlUrl,
     dataType: "xml",
     success: (result) => {
       parseXML(result);
@@ -124,6 +125,8 @@ const loadData = async (category = "keyboards") => {
     },
     error: (err) => {
       console.log(err);
+      products = [];
+      filterProducts();
     },
   });
 };
@@ -146,44 +149,44 @@ const parseXML = (xml) => {
           parseFloat(
             $p.find("> price").text().slice(1).replace(",", ".") ?? 0,
           ) ?? 0,
-        description: [],
-        images: [],
+        description: $p.find("> description").text() ?? "",
+        image: $p.find("> image").text() ?? "",
       };
 
-      const description = [];
+      // const description = [];
 
-      $p.find("> description > *").each((_, el) => {
-        const $el = $(el);
-        const tagName = el.tagName;
+      // $p.find("> description > *").each((_, el) => {
+      //   const $el = $(el);
+      //   const tagName = el.tagName;
 
-        if (tagName === "list") {
-          const items = [];
-          $el.find("item").each((_, item) => {
-            items.push($(item).text());
-          });
-          description.push({
-            type: tagName,
-            items,
-          });
-        } else if (tagName === "div") {
-          description.push({
-            type: tagName,
-            content: $el.text(),
-          });
-        }
-      });
+      //   if (tagName === "list") {
+      //     const items = [];
+      //     $el.find("item").each((_, item) => {
+      //       items.push($(item).text());
+      //     });
+      //     description.push({
+      //       type: tagName,
+      //       items,
+      //     });
+      //   } else if (tagName === "div") {
+      //     description.push({
+      //       type: tagName,
+      //       content: $el.text(),
+      //     });
+      //   }
+      // });
 
-      const images = [];
-      $p.find("> images > image").each((_, img) => {
-        const $img = $(img);
-        images.push({
-          src: $img.attr("src"),
-          alt: $img.attr("alt"),
-        });
-      });
+      // const images = [];
+      // $p.find("> images > image").each((_, img) => {
+      //   const $img = $(img);
+      //   images.push({
+      //     src: $img.attr("src"),
+      //     alt: $img.attr("alt"),
+      //   });
+      // });
 
-      product["description"] = description;
-      product["images"] = images;
+      // product["description"] = description;
+      // product["images"] = images;
 
       return product;
     })
@@ -196,16 +199,17 @@ const filterProducts = () => {
     .filter((p) => {
       const titleMatch = p.title.toLowerCase().includes(lowerQuery);
       const vendorMatch = p.vendor.toLowerCase().includes(lowerQuery);
-      const descriptionMatch = p.description.some((d) => {
-        if (d.type === "div") {
-          return d.content.toLowerCase().includes(lowerQuery);
-        } else if (d.type === "list") {
-          return d.items.some((item) =>
-            item.toLowerCase().includes(lowerQuery),
-          );
-        }
-        return false;
-      });
+      const descriptionMatch = p.description.includes(lowerQuery);
+      // p.description.some((d) => {
+      //   if (d.type === "div") {
+      //     return d.content.toLowerCase().includes(lowerQuery);
+      //   } else if (d.type === "list") {
+      //     return d.items.some((item) =>
+      //       item.toLowerCase().includes(lowerQuery),
+      //     );
+      //   }
+      //   return false;
+      // });
 
       return titleMatch || vendorMatch || descriptionMatch;
     })
@@ -244,7 +248,7 @@ const updateDOM = (products = []) => {
       const newProd = `<div class="col-md-6 col-lg-3" style="perspective: 1000px;">
             <div class="card ${isFoil ? "foil" : ""}" data-id=${product.id}>
               <img
-                src=${product.images[0].src}
+                src=${product.image}
                 alt=${product.title}
                 class="card-img-top"
               />
@@ -252,7 +256,7 @@ const updateDOM = (products = []) => {
                 <h5 class="card-title mb-0 ellipsis">${product.title}</h5>
                 <p class="card-text text-accent fw-semibold mb-0 small">${product.vendor}</p>
                 <p class="card-text text-muted mb-0 card-description ellipsis">
-                  ${product.description.find((d) => d.type === "div")?.content ?? product.description.find((d) => d.type === "list").items}
+                  ${product.description}
                 </p>
                 <div class="d-flex align-items-center justify-content-between">
                   <span class="text-accent card-price">$${product.price}</span>
@@ -364,26 +368,31 @@ const buildInfoModal = (product) => {
 
   //* Set product image
   const $modalImg = $infoModal.find("img");
-  $modalImg.attr("src", product.images[0].src);
-  $modalImg.attr("alt", product.images[0].alt ?? product.title);
+  $modalImg.attr("src", product.image);
+  $modalImg.attr("alt", product.title);
 
   //* Set description
   const $modalDescription = $infoModal.find(".modal-description > div");
   $modalDescription.empty();
 
-  product.description.forEach((desc) => {
-    if (desc.type === "div") {
-      const $p = $("<p>").addClass("text-muted small mb-3").html(desc.content);
-      $modalDescription.append($p);
-    } else if (desc.type === "list") {
-      const $ul = $("<ul>").addClass("text-muted small ps-3 mb-3");
-      desc.items.forEach((item) => {
-        const $li = $("<li>").text(item);
-        $ul.append($li);
-      });
-      $modalDescription.append($ul);
-    }
-  });
+  const $p = $("<p>")
+    .addClass("text-muted small mb-3")
+    .html(product.description);
+  $modalDescription.append($p);
+
+  // product.description.forEach((desc) => {
+  //   if (desc.type === "div") {
+  //     const $p = $("<p>").addClass("text-muted small mb-3").html(desc.content);
+  //     $modalDescription.append($p);
+  //   } else if (desc.type === "list") {
+  //     const $ul = $("<ul>").addClass("text-muted small ps-3 mb-3");
+  //     desc.items.forEach((item) => {
+  //       const $li = $("<li>").text(item);
+  //       $ul.append($li);
+  //     });
+  //     $modalDescription.append($ul);
+  //   }
+  // });
 
   //* Set product price
   $infoModal.find("#price").text(`$${product.price}`);
@@ -461,7 +470,7 @@ const getCartProduct = (product) => {
     id: product.id,
     title: product.title,
     price: product.price,
-    image: product.images[0],
+    image: product.image,
   };
   return cartProduct;
 };

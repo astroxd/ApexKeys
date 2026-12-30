@@ -484,7 +484,8 @@ nav {
   color: var(--accent-base);
 }
 
-#empty-cart-section re-icon {
+#empty-cart-section re-icon,
+#empty-history-section re-icon {
   font-size: 3rem;
   color: var(--accent-base);
 }

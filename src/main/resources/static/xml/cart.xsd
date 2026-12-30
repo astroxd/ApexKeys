@@ -10,12 +10,7 @@
                             <xs:element name='title' type='xs:string'/>
                             <xs:element name='price' type='xs:float'/>
                             <xs:element name='quantity' type='xs:integer' default="1"/>
-                            <xs:element name="image" minOccurs="0" maxOccurs="unbounded">
-                                <xs:complexType>
-                                    <xs:attribute name="src" type="xs:string"></xs:attribute>
-                                    <xs:attribute name="alt" type="xs:string" use="optional"></xs:attribute>
-                                </xs:complexType>
-                            </xs:element>
+                            <xs:element name="image" type="xs:string" minOccurs="0" maxOccurs="unbounded"/>
                         </xs:sequence>
                     </xs:complexType>
                 </xs:element>

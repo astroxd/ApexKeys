@@ -14,9 +14,9 @@ export const findInCart = (targetId) => {
 };
 
 export const loadCart = (callback) => {
-  const xmlPath = "../xml/cart.xml";
+  const xmlUrl = "/cart/xml?userId=1";
   $.ajax({
-    url: xmlPath,
+    url: xmlUrl,
     dataType: "xml",
     success: (result) => {
       parseXML(result);
@@ -39,34 +39,51 @@ const parseXML = (xml) => {
         title: $c.find("> title").text() ?? "",
         price: parseFloat($c.find("> price").text() ?? 0) ?? 0,
         quantity: parseInt($c.find("> quantity").text() ?? 1) ?? 1,
-        image: {
-          src: $c.find("> image").attr("src"),
-          alt: $c.find("> image").attr("alt"),
-        },
+        image: $c.find("> image").text(),
       };
+      console.log(cartItem.image);
       return cartItem;
     })
     .get();
 };
 
-export const addToCart = (product, quantity = 1) => {
-  alert(`${product.title}[${product.id}] added to cart`);
-  // const existingProduct = findInCart(product.id);
-  // if (existingProduct) {
-  //   existingProduct.quantity += quantity;
-  // } else {
-  //   cart.push({
-  //     ...product,
-  //     quantity: quantity,
-  //   });
-  // }
+export const addToCart = async (product, quantity = 1, userId = 1) => {
+  const payload = {
+    externalId: String(product.id),
+    title: product.title ?? "",
+    unitPrice: String(product.price ?? "0.00"),
+    quantity,
+    imageUrl: product.image ?? "",
+  };
+
+  const url = `/cart/add?userId=${encodeURIComponent(userId)}`;
+
+  const response = await fetch(url, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(payload),
+  });
+
+  if (!response.ok) {
+    const errorText = await response.text();
+    alert(`Errore aggiunta al carrello (${response.status}): ${errorText}`);
+  }
+
+  const cartXml = await response.text();
+  const xmlDoc = new DOMParser().parseFromString(cartXml, "application/xml");
+  parseXML(xmlDoc);
+
+  alert(`${product.title} [${payload.externalId}] added to cart`);
   notifyCartUpdate();
 };
 
-export const updateItemQuantity = (
+export const updateItemQuantity = async (
   productId,
   quantity = 1,
   override = false,
+  userId = 1,
 ) => {
   const existingProduct = findInCart(productId);
   if (!existingProduct || !quantity) return;
@@ -76,17 +93,56 @@ export const updateItemQuantity = (
   } else {
     existingProduct.quantity += quantity;
   }
+
+  const url = `/cart/items/${encodeURIComponent(productId)}?userId=${encodeURIComponent(userId)}`;
+
+  const response = await fetch(url, {
+    method: "PATCH",
+    headers: {
+      "Content-Type": "application/json",
+      Accept: "application/xml",
+    },
+    body: JSON.stringify({ quantity: existingProduct.quantity }),
+  });
+
+  if (!response.ok) {
+    const errorText = await response.text();
+    alert(`Errore aggiornamento quantità (${response.status}): ${errorText}`);
+  }
+
+  const cartXml = await response.text();
+  const xmlDoc = new DOMParser().parseFromString(cartXml, "application/xml");
+  parseXML(xmlDoc);
+
   const removed = existingProduct.quantity <= 0;
-  if (removed) removeFromCart(productId);
 
   notifyCartUpdate();
 
   return { existingProduct, removed };
 };
 
-export const removeCartItem = (productId) => {
+export const removeCartItem = async (productId, userId = 1) => {
   const existingProduct = findInCart(productId);
-  cart = cart.filter((item) => item.id !== parseInt(productId));
+  if (!existingProduct) return;
+
+  const url = `/cart/items/${encodeURIComponent(productId)}?userId=${encodeURIComponent(userId)}`;
+
+  const response = await fetch(url, {
+    method: "DELETE",
+    headers: {
+      Accept: "application/xml",
+    },
+  });
+
+  if (!response.ok) {
+    const errorText = await response.text();
+    alert(`Errore rimozione dal carrello (${response.status}): ${errorText}`);
+  }
+
+  const cartXml = await response.text();
+  const xmlDoc = new DOMParser().parseFromString(cartXml, "application/xml");
+  parseXML(xmlDoc);
+
   notifyCartUpdate();
   return existingProduct;
 };
