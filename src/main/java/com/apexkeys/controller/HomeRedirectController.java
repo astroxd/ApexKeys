@@ -20,4 +20,9 @@ public class HomeRedirectController {
     public String history() {
         return "forward:/pages/history.html";
     }
+
+    @GetMapping("/order-confirmation")
+    public String orderConfirmation() {
+        return "forward:/pages/order-confirmation.html";
+    }
 }

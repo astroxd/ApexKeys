@@ -14,7 +14,8 @@ export const findInCart = (targetId) => {
 };
 
 export const loadCart = (callback) => {
-  const xmlUrl = "/cart/xml?userId=1";
+  const USER_ID = 1;
+  const xmlUrl = `/cart/xml?userId=${encodeURIComponent(USER_ID)}`;
   $.ajax({
     url: xmlUrl,
     dataType: "xml",
@@ -25,6 +26,8 @@ export const loadCart = (callback) => {
     },
     error: (err) => {
       console.log("Error loading cart XML:", err);
+      cart = [];
+      notifyCartUpdate();
     },
   });
 };
@@ -41,7 +44,6 @@ const parseXML = (xml) => {
         quantity: parseInt($c.find("> quantity").text() ?? 1) ?? 1,
         image: $c.find("> image").text(),
       };
-      console.log(cartItem.image);
       return cartItem;
     })
     .get();
@@ -49,11 +51,11 @@ const parseXML = (xml) => {
 
 export const addToCart = async (product, quantity = 1, userId = 1) => {
   const payload = {
-    externalId: String(product.id),
+    productId: String(product.id),
     title: product.title ?? "",
     unitPrice: String(product.price ?? "0.00"),
     quantity,
-    imageUrl: product.image ?? "",
+    imageUrl: product.image,
   };
 
   const url = `/cart/add?userId=${encodeURIComponent(userId)}`;
@@ -75,7 +77,7 @@ export const addToCart = async (product, quantity = 1, userId = 1) => {
   const xmlDoc = new DOMParser().parseFromString(cartXml, "application/xml");
   parseXML(xmlDoc);
 
-  alert(`${product.title} [${payload.externalId}] added to cart`);
+  alert(`${product.title} [${payload.productId}] added to cart`);
   notifyCartUpdate();
 };
 
@@ -145,6 +147,23 @@ export const removeCartItem = async (productId, userId = 1) => {
 
   notifyCartUpdate();
   return existingProduct;
+};
+
+export const handleCheckoutClick = async (userId = 1) => {
+  const response = await fetch(
+    `/cart/checkout?userId=${encodeURIComponent(userId)}`,
+    { method: "POST" },
+  );
+
+  if (!response.ok) {
+    alert(`Checkout fallito (${response.status})`);
+    return false;
+  }
+
+  const redirectUrl =
+    response.headers.get("X-Redirect-Url") || `/order-confirmation`;
+  window.location.assign(redirectUrl);
+  return true;
 };
 
 const getCartSubtotal = () => {

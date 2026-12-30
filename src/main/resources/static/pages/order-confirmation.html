@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+      integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB"
+      crossorigin="anonymous"
+    />
+    <script
+      src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"
+      integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI"
+      crossorigin="anonymous"
+    ></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family=Poppins:ital,wght@0,400;0,600;0,700;0,800;0,900;1,700;1,800;1,900&display=swap"
+      rel="stylesheet"
+    />
+    <script src="https://unpkg.com/reicon/cdn/reicon.js"></script>
+    <script
+      src="https://code.jquery.com/jquery-4.0.0.js"
+      integrity="sha256-9fsHeVnKBvqh3FB2HYu7g2xseAZ5MlN6Kz/qnkASV8U="
+      crossorigin="anonymous"
+    ></script>
+    <link rel="stylesheet" href="../style.css" />
+    <title>Order Confirmed - ApexKeys</title>
+  </head>
+  <body>
+    <nav>
+      <div class="container">
+        <div class="row align-items-center">
+          <div class="col-auto">
+            <a href="../pages/home.html" class="logo">
+              <img src="../assets/logo.png" alt="" />
+              <span class="logo-text"
+                >Apex<span class="text-accent">Keys</span>
+              </span>
+            </a>
+          </div>
+          <div class="col">
+            <div class="search">
+              <form action="" class="search-form" id="navbar-search-form">
+                <button type="submit">
+                  <re-icon icon="search4"></re-icon>
+                </button>
+                <input
+                  type="text"
+                  name="search"
+                  id="search-bar"
+                  placeholder="Search for products..."
+                />
+              </form>
+            </div>
+          </div>
+          <div class="col-auto">
+            <div class="nav-right">
+              <div>
+                <a href="/history" class="btn">
+                  <re-icon icon="history" class="fs-3"> </re-icon>
+                </a>
+              </div>
+              <div class="cart-link">
+                <a href="/cart" class="btn position-relative">
+                  <re-icon icon="cart-large5" class="fs-3"> </re-icon>
+                  <span
+                    class="position-absolute badge bg-primary d-none"
+                    id="cart-counter-badge"
+                  >
+                    <span class="visually-hidden">cart items</span>
+                  </span>
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </nav>
+
+    <main style="margin-top: 3rem">
+      <div class="container">
+        <div class="row justify-content-center text-center py-5">
+          <div class="col-md-8 col-lg-6">
+            <div class="mb-4 text-success">
+              <re-icon icon="check-circle" style="font-size: 4rem"></re-icon>
+            </div>
+
+            <h1 class="fw-bold mb-2">ORDER CONFIRMED</h1>
+            <p class="text-muted mb-4">
+              Thank you for your purchase! Your order has been placed and is now
+              available in your order history.
+            </p>
+
+            <div
+              class="d-flex flex-column flex-sm-row justify-content-center gap-3"
+            >
+              <a href="/history" class="btn btn-primary px-4 py-2 fw-bold">
+                View Order History
+              </a>
+              <a href="/" class="btn btn-outline-secondary px-4 py-2 fw-bold">
+                Continue Shopping
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </body>
+</html>

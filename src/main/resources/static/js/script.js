@@ -112,7 +112,6 @@ const buildPage = () => {
 };
 
 const loadData = async (category = "keyboard") => {
-  console.log(category);
   if (!ProductTypes.includes(category)) return;
 
   const xmlUrl = `/api/xml/${encodeURIComponent(category)}`;
@@ -153,41 +152,6 @@ const parseXML = (xml) => {
         image: $p.find("> image").text() ?? "",
       };
 
-      // const description = [];
-
-      // $p.find("> description > *").each((_, el) => {
-      //   const $el = $(el);
-      //   const tagName = el.tagName;
-
-      //   if (tagName === "list") {
-      //     const items = [];
-      //     $el.find("item").each((_, item) => {
-      //       items.push($(item).text());
-      //     });
-      //     description.push({
-      //       type: tagName,
-      //       items,
-      //     });
-      //   } else if (tagName === "div") {
-      //     description.push({
-      //       type: tagName,
-      //       content: $el.text(),
-      //     });
-      //   }
-      // });
-
-      // const images = [];
-      // $p.find("> images > image").each((_, img) => {
-      //   const $img = $(img);
-      //   images.push({
-      //     src: $img.attr("src"),
-      //     alt: $img.attr("alt"),
-      //   });
-      // });
-
-      // product["description"] = description;
-      // product["images"] = images;
-
       return product;
     })
     .get();
@@ -200,16 +164,6 @@ const filterProducts = () => {
       const titleMatch = p.title.toLowerCase().includes(lowerQuery);
       const vendorMatch = p.vendor.toLowerCase().includes(lowerQuery);
       const descriptionMatch = p.description.includes(lowerQuery);
-      // p.description.some((d) => {
-      //   if (d.type === "div") {
-      //     return d.content.toLowerCase().includes(lowerQuery);
-      //   } else if (d.type === "list") {
-      //     return d.items.some((item) =>
-      //       item.toLowerCase().includes(lowerQuery),
-      //     );
-      //   }
-      //   return false;
-      // });
 
       return titleMatch || vendorMatch || descriptionMatch;
     })
@@ -380,20 +334,6 @@ const buildInfoModal = (product) => {
     .html(product.description);
   $modalDescription.append($p);
 
-  // product.description.forEach((desc) => {
-  //   if (desc.type === "div") {
-  //     const $p = $("<p>").addClass("text-muted small mb-3").html(desc.content);
-  //     $modalDescription.append($p);
-  //   } else if (desc.type === "list") {
-  //     const $ul = $("<ul>").addClass("text-muted small ps-3 mb-3");
-  //     desc.items.forEach((item) => {
-  //       const $li = $("<li>").text(item);
-  //       $ul.append($li);
-  //     });
-  //     $modalDescription.append($ul);
-  //   }
-  // });
-
   //* Set product price
   $infoModal.find("#price").text(`$${product.price}`);
 
@@ -465,7 +405,7 @@ const closeInfoModal = () => {
   $(".modal-backdrop").remove();
 };
 
-const getCartProduct = (product) => {
+export const getCartProduct = (product) => {
   const cartProduct = {
     id: product.id,
     title: product.title,

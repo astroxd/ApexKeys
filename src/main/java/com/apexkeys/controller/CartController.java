@@ -5,7 +5,6 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
 
 import com.apexkeys.dto.AddCartItemRequest;
-import com.apexkeys.dto.OrderHistoryDto;
 import com.apexkeys.entity.Cart;
 import com.apexkeys.service.CartService;
 
@@ -48,18 +47,18 @@ public class CartController {
         try {
             Cart updatedCart = cartService.addItem(userId, request);
             return ResponseEntity.ok(cartService.toXml(updatedCart));
-        } catch (IllegalArgumentException ex) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, ex.getMessage(), ex);
+        } catch (IllegalArgumentException e) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, e.getMessage(), e);
         }
     }
 
-    @PatchMapping(value = "/items/{externalId}", consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_XML_VALUE)
+    @PatchMapping(value = "/items/{productId}", consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_XML_VALUE)
     public ResponseEntity<String> updateItemQuantity(
-            @PathVariable String externalId,
+            @PathVariable String productId,
             @RequestParam Long userId,
             @RequestBody Map<String, Integer> body) {
         try {
-            Cart updatedCart = cartService.updateItemQuantity(userId, externalId, body.get("quantity"));
+            Cart updatedCart = cartService.updateItemQuantity(userId, productId, body.get("quantity"));
             return ResponseEntity.ok(cartService.toXml(updatedCart));
         } catch (IllegalArgumentException e) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, e.getMessage(), e);
@@ -68,12 +67,12 @@ public class CartController {
         }
     }
 
-    @DeleteMapping(value = "/items/{externalId}", produces = MediaType.APPLICATION_XML_VALUE)
+    @DeleteMapping(value = "/items/{productId}", produces = MediaType.APPLICATION_XML_VALUE)
     public ResponseEntity<String> removeItem(
-            @PathVariable String externalId,
+            @PathVariable String productId,
             @RequestParam Long userId) {
         try {
-            Cart updatedCart = cartService.removeItem(userId, externalId);
+            Cart updatedCart = cartService.removeItem(userId, productId);
             return ResponseEntity.ok(cartService.toXml(updatedCart));
         } catch (IllegalArgumentException e) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, e.getMessage(), e);
@@ -82,23 +81,22 @@ public class CartController {
         }
     }
 
-    // TODO deve essere in XML
-    // 2. Storico ordini (checked out) dell'utente in JSON
-    @GetMapping(value = "/history", produces = MediaType.APPLICATION_JSON_VALUE)
-    public List<OrderHistoryDto> getHistory(@RequestParam Long userId) {
-        return cartService.getOrderHistory(userId).stream()
-                .map(OrderHistoryDto::fromEntity)
-                .toList();
+    @GetMapping(value = "/history", produces = MediaType.APPLICATION_XML_VALUE)
+    public ResponseEntity<String> getHistory(@RequestParam Long userId) {
+        List<Cart> cartHistory = cartService.getOrderHistory(userId);
+        return ResponseEntity.ok(cartService.toXml(cartHistory));
+
     }
 
-    // 4. Checkout del carrello attivo (ritorna l'XML finale dell'ordine completato)
     @PostMapping(value = "/checkout", produces = MediaType.APPLICATION_XML_VALUE)
-    public ResponseEntity<String> checkout(@RequestParam Long userId) {
+    public ResponseEntity<Void> checkout(@RequestParam Long userId) {
         try {
             Cart checkedOut = cartService.checkout(userId);
-            return ResponseEntity.ok(cartService.toXml(checkedOut));
-        } catch (IllegalStateException ex) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, ex.getMessage(), ex);
+            return ResponseEntity.noContent()
+                    .header("X-Redirect-Url", "/order-confirmation")
+                    .build();
+        } catch (IllegalStateException e) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, e.getMessage(), e);
         }
     }
 

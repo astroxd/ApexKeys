@@ -35,7 +35,7 @@
       <div class="container">
         <div class="row align-items-center">
           <div class="col-auto">
-            <a href="../pages/home.html" class="logo">
+            <a href="/" class="logo">
               <img src="../assets/logo.png" alt="" />
               <span class="logo-text"
                 >Apex<span class="text-accent">Keys</span>
@@ -130,12 +130,100 @@
               Once you complete a checkout, your past keyboard, switch, and
               keycap orders will appear here.
             </p>
-            <a href="/home" class="btn btn-primary px-4 py-2 fw-bold">
+            <a href="/" class="btn btn-primary px-4 py-2 fw-bold">
               Start Shopping
             </a>
           </div>
         </div>
       </div>
     </main>
+    <!-- INFO MODAL -->
+    <div
+      class="modal fade info-modal"
+      tabindex="-1"
+      aria-labelledby="infoModalLabel"
+      aria-hidden="true"
+      id="info-modal"
+    >
+      <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content border border-secondary">
+          <div class="modal-header border-bottom border-secondary">
+            <h5 class="modal-title"></h5>
+            <button
+              type="button"
+              class="btn btn-close btn-close-white"
+              aria-label="Close"
+              data-bs-dismiss="modal"
+            ></button>
+          </div>
+
+          <div class="modal-body">
+            <div class="row align-items-center" style="height: 100%">
+              <div class="col-md-6">
+                <img
+                  src=""
+                  class="img-fluid rounded-4 border border-secondary"
+                  alt=""
+                />
+              </div>
+              <div
+                class="col-md-6 mt-3 mt-md-0 d-flex flex-column justify-content-between h-100"
+              >
+                <div class="modal-description scrollable">
+                  <h6 class="text-accent fw-bold text-uppercase small">
+                    Technical Specifications
+                  </h6>
+                  <div></div>
+                </div>
+
+                <div class="pt-2 mt-1 border-top">
+                  <h6 class="text-accent fw-bold text-uppercase small mb-2">
+                    Quantity
+                  </h6>
+                  <div
+                    class="d-flex justify-content-between align-items-center"
+                  >
+                    <div
+                      class="d-flex rounded-1 border border-secondary modal-quantity"
+                    >
+                      <button class="btn" id="quantity-minus" disabled>
+                        -
+                      </button>
+                      <input
+                        type="number"
+                        name="quantity"
+                        id="quantity"
+                        value="1"
+                        min="1"
+                      />
+                      <button class="btn" id="quantity-plus">+</button>
+                    </div>
+                    <span class="fw-bold fs-4" id="price"></span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="modal-footer border-top border-secondary">
+            <button
+              type="button"
+              class="btn btn-outline-secondary"
+              data-bs-dismiss="modal"
+            >
+              Close
+            </button>
+            <button
+              type="button"
+              class="btn btn-primary"
+              data-bs-dismiss="modal"
+              id="info-modal-add-to-cart"
+            >
+              Add to Cart
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
   </body>
 </html>

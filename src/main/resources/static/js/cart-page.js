@@ -8,6 +8,7 @@ import {
   removeCartItem,
   findInCart,
   getCartTotalCount,
+  handleCheckoutClick,
 } from "./cart.js";
 
 let subtotalRef;
@@ -20,6 +21,8 @@ let productListElem;
 let cartContentSection;
 let emptyCartContentSection;
 let cartTitle;
+
+let checkoutBtn;
 
 document.addEventListener("DOMContentLoaded", () => {
   subtotalRef = document.getElementById("cart-subtotal");
@@ -36,6 +39,14 @@ document.addEventListener("DOMContentLoaded", () => {
   cartContentSection = document.getElementById("cart-content-section");
   emptyCartContentSection = document.getElementById("empty-cart-section");
   cartTitle = cartContentSection.previousElementSibling;
+
+  checkoutBtn = document.getElementById("checkout-btn");
+
+  checkoutBtn.addEventListener("click", async () => {
+    checkoutBtn.disabled = true;
+    const isSuccessful = await handleCheckoutClick();
+    if (!isSuccessful) checkoutBtn.disabled = false;
+  });
 
   loadCart((cartData) => {
     updateTotalUI();
@@ -80,8 +91,6 @@ const handleQuantityChange = async (
 ) => {
   const result = await updateItemQuantity(productId, quantity, override);
   if (!result) return;
-
-  console.log(getCart());
 
   updateTotalUI();
   updateCartDOM(getCart());

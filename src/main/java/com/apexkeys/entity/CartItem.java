@@ -14,7 +14,7 @@ import jakarta.persistence.UniqueConstraint;
 
 @Entity
 @Table(name = "cart_items", uniqueConstraints = {
-        @UniqueConstraint(name = "uq_cart_items_cart_external", columnNames = { "cart_id", "external_id" })
+        @UniqueConstraint(name = "uq_cart_items_cart_product", columnNames = { "cart_id", "product_id" })
 })
 public class CartItem {
 
@@ -26,8 +26,8 @@ public class CartItem {
     @JoinColumn(name = "cart_id", nullable = false, foreignKey = @ForeignKey(name = "fk_cart_items_cart"))
     private Cart cart;
 
-    @Column(name = "external_id", length = 120, nullable = false)
-    private String externalId;
+    @Column(name = "product_id", length = 120, nullable = false)
+    private String productId;
 
     @Column(name = "title", length = 255, nullable = false)
     private String title;
@@ -38,19 +38,19 @@ public class CartItem {
     @Column(name = "quantity", nullable = false)
     private Integer quantity;
 
-    @Column(name = "image_url", columnDefinition = "TEXT", nullable = false)
+    @Column(name = "image_url", columnDefinition = "TEXT", nullable = true)
     private String imageUrl;
 
     protected CartItem() {
     }
 
     public CartItem(
-            String externalId,
+            String productId,
             String title,
             String unitPrice,
             Integer quantity,
             String imageUrl) {
-        this.externalId = externalId;
+        this.productId = productId;
         this.title = title;
         this.unitPrice = unitPrice;
         this.quantity = quantity;
@@ -70,12 +70,12 @@ public class CartItem {
         this.cart = cart;
     }
 
-    public String getExternalId() {
-        return externalId;
+    public String getProductId() {
+        return productId;
     }
 
-    public void setExternalId(String externalId) {
-        this.externalId = externalId;
+    public void setProductId(String productId) {
+        this.productId = productId;
     }
 
     public String getTitle() {

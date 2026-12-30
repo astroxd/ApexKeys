@@ -37,6 +37,7 @@ public class Cart {
     @Column(name = "checked_out_at")
     private OffsetDateTime checkedOutAt;
 
+    // FetchType.LAZY fa la query del join solo quando chiedo esplicitamente items
     @OneToMany(mappedBy = "cart", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
     private List<CartItem> items = new ArrayList<>();
 
